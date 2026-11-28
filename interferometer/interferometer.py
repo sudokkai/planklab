@@ -1,7 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
-from scipy.stats import rayleigh
 # Libraries
 
 # Known values
@@ -11,12 +10,12 @@ p_sq_thickness_err = 0.01     # Uncertainty from the caliper (** CHECK THIS **)
 intial_temp_of_alum = 24.1    # degrees celcius
 
 
-# -- Activity 1 -- (green LED)
+# -- Activity 1 -- (green laser)
 
 
-# Importing data for the green LED
-greenlaser = np.loadtxt('interferometer/greenled_second_trial.csv', delimiter=',', comments="#", unpack=True, skiprows=1)
-g_dist, greenled_N, greenlaser_err = greenlaser
+# Importing data for the green laser
+greenlaser = np.loadtxt('interferometer/greenlaser_second_trial.csv', delimiter=',', comments="#", unpack=True, skiprows=1)
+g_dist, greenlaser_N, greenlaser_err = greenlaser
 
 
 
@@ -31,8 +30,8 @@ dx2 = np.abs(np.diff(trial2_dist))
 delta_x = np.concatenate((dx1, dx2))
 
 # Corresponding fringes counted of each dx
-N1 = greenled_N[2:12]
-N2 = greenled_N[14:21]
+N1 = greenlaser_N[2:12]
+N2 = greenlaser_N[14:21]
 N = np.concatenate((N1, N2))
 
 # and their respective error(s)
@@ -165,7 +164,7 @@ plt.plot(
         label='Linear fit' )
 plt.xlabel(r'Cumulative Mirror Displacement $\Delta x_{\mathrm{total}}$ ($\mu$m)')
 plt.ylabel('Cumulative Number of Fringes Disappeared, $N_{\mathrm{total}}$')
-plt.title('Green LED: Total Fringe Count vs. Total Mirror Displacement')
+plt.title('Green Laser: Total Fringe Count vs. Total Mirror Displacement')
 plt.legend()
 plt.grid(alpha=0.3)
 
@@ -180,7 +179,7 @@ plt.errorbar(
         capsize=3,
         label='Residuals ± uncertainty' )
 plt.axhline(0, color='black', linestyle='--', linewidth=1)   # zero-reference line
-plt.title("Green LED: Residuals of Linear Fit")
+plt.title("Green Laser: Residuals of Linear Fit")
 plt.figtext(0.01, 0.01, "Reduced Chi Squared: "+str(reduced_chi_squared), fontsize=12, style="italic", color="gray",)  
 plt.xlabel(r'Mirror Displacement Interval $\Delta x$ ($\mu$m)')
 plt.ylabel('Residuals (fringes)')
@@ -420,12 +419,13 @@ m_red_err = np.sqrt(pcov4a[0, 0])
 Lambda_green_known = 532
 
 # Calculate wavelength. Same relationship as before
-Lambda_red = 2 / m_red
+Lambda_red = 2 / m_red                                       # um
 # Calculating a calibrated wavelength by using the 'ideal' wavelength of the green laser
-Lambda_red_calibrated = Lambda_green_known * m_opt / m_red
+Lambda_red_calibrated = Lambda_green_known * m_opt / m_red   # nm
+# Note: I am unsure of if this is what they want us to do to 'calibrate' the wavelength. Instructions seem unclear...
 
 # Uncertainty
-Lambda_red_err = 2 * m_red_err / m_red**2
+Lambda_red_err = 2 * m_red_err / m_red**2                    # um
 
 # Residuals
 predicted_red = red_model(delta_x_red, m_red)
@@ -435,6 +435,26 @@ residuals_red = N_red - predicted_red
 chi_red = np.sum((residuals_red / N_red_err)**2)
 dof_red = len(N_red) - len(popt4a)
 reduced_chi_red = chi_red / dof_red
+
+# Activity part 2: Spectral bandwidth
+
+# Importing data
+redled2 = np.loadtxt('interferometer/redled_ZPD.csv',delimiter=',',comments="#",unpack=True,skiprows=1)
+# Calculating the displacement from the ZPD until the fringes disappear (um)
+startpos = redled2[0]
+endpos = redled2[1]
+
+
+dx_zpd = np.abs( endpos - startpos )
+
+# Coherence length (um)
+L_c = 2 * dx_zpd
+
+# Spectral bandwidth (um)
+delta_lambda = Lambda_red**2 / L_c               
+
+delta_lambda_nm = delta_lambda * 1000           # Converting L_c into nm
+
 
 # Plotting activity 4 
 # Fitted x
@@ -454,7 +474,6 @@ plt.plot(
         label=f'Linear fit: N = ({m_red:.3f})Δx' )
 plt.axhline(0, color='black', linestyle='--', linewidth=1)   # zero-reference line
 plt.title('Red LED: Fringe Count vs. Mirror Displacement')
-plt.figtext(0.01, 0.01, "Reduced Chi Squared: "+str(reduced_chi_red), fontsize=12, style="italic", color="gray",)  
 plt.xlabel('Mirror Displacement, Δx (µm)')
 plt.ylabel('Number of Fringes, N')
 plt.legend()
@@ -469,20 +488,22 @@ plt.errorbar(
         fmt='o',
         capsize=4 )
 plt.axhline(y=0, color='black', linestyle='--')
+plt.title('Red LED: Residuals of Linear Fit')
+plt.figtext(0.01, 0.01, "Reduced Chi Squared: "+str(reduced_chi_red), fontsize=12, style="italic", color="gray",)  
 plt.xlabel('Mirror Displacement, Δx (µm)')
 plt.ylabel('Residuals (Fringes)')
-plt.title('Red LED: Residuals of Linear Fit')
 plt.legend()
 plt.grid(alpha=0.3)
 
 
-# End results for printing
+# End results printing
 
 print("\n-- ACTIVITY 1: GREEN LASER WAVELENGTH --")
 
 print(f"Fitted slope: {m_opt:.5f} ± {m_err:.5f} fringes/um")
 print(f"Wavelength: {Lambda_opt*1000:.2f} ± {Lambda_err*1000:.2f} nm")
 print(f"Reduced chi-squared: {reduced_chi_squared:.3f}")
+
 
 print("\n-- ACTIVITY 2: REFRACTIVE INDEX --")   
 
@@ -491,17 +512,20 @@ print(f"Fitted angular offset (theta_0): {np.degrees(theta_0):.3f} ± {np.degree
 print(f"Refractive index (n): {n_opt:.4f} ± {n_err:.4f}")
 print(f"Reduced chi-squared: {reduced_chi_squared2:.3f}")
 
+
 print("\n-- ACTIVITY 3: THERMAL EXPANSION --")
 
 print(f"Slope: {c_opt:.5f} ± {c_err:.5f} fringes/°C")
 print(f"Thermal expansion coefficient: {alpha:.5e} ± {alpha_err:.5e} K^-1")
 print(f"Reduced chi-squared: {reduced_chi_squared3:.3f}")
 
+
 print("\n-- ACTIVITY 4A: RED LED WAVELENGTH --")
+
 print(f"Slope: {m_red:.5f} ± {m_red_err:.5f} fringes/um")
 print(f"Wavelength: {Lambda_red*1000:.2f} ± {Lambda_red_err*1000:.2f} nm")
 print(f"Reduced chi-squared: {reduced_chi_red:.3f}")
-print("Residuals:", residuals_red)
-print("Fringe uncertainties:", N_red_err)
+print(f"Coherence length: {L_c:.2f} um")
+print(f"Spectral bandwidth: {delta_lambda_nm:.5f} nm")
 
 plt.show()
