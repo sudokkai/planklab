@@ -577,6 +577,43 @@ plt.ylabel('Residuals (Fringes)')
 plt.legend()
 plt.grid(alpha=0.3)
 
+# Plotting the estimated red LED spectral bandwidth
+
+# Central wavelength in nm, so first convert
+lambda_center = Lambda_red * 1000
+
+# Treat calculated bandwidth as the Gaussian FWHM
+fwhm = delta_lambda_nm
+sigma_spectrum = fwhm / (2 * np.sqrt(2 * np.log(2)))
+
+# Wavelength range around the central wavelength
+wavelengths = np.linspace(lambda_center - 3*fwhm, lambda_center + 3*fwhm, 500)
+
+# Illustrative Gaussian spectral intensity
+intensity = np.exp(-0.5 * ((wavelengths - lambda_center) / sigma_spectrum)**2)
+
+# Actual plot
+plt.figure(figsize=(8, 5))
+plt.plot(
+        wavelengths,
+        intensity,
+        label='Illustrative Gaussian spectrum')
+plt.axvspan(    # Shade the FWHM bandwidth
+        lambda_center - fwhm/2,
+        lambda_center + fwhm/2,
+        alpha=0.2,
+        label=f'Bandwidth = {fwhm:.2f} nm')
+plt.axvline(
+        lambda_center,
+        linestyle='--',
+        label=f'Central wavelength = {lambda_center:.2f} nm')
+plt.xlabel('Wavelength (nm)')
+plt.ylabel('Relative spectral intensity')
+plt.title('Red LED: Estimated Spectral Bandwidth')
+plt.legend()
+plt.grid(alpha=0.3)
+plt.tight_layout()
+
 
 # End results printing
 
