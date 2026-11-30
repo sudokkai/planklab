@@ -15,7 +15,7 @@ intial_temp_of_alum = 24.1              # degrees celcius
 
 
 # Importing data for the green laser
-greenlaser = np.loadtxt('interferometer/greenlaser_second_trial.csv', delimiter=',', comments="#", unpack=True, skiprows=1)
+greenlaser = np.loadtxt('interferometer/greenlaserdata.csv', delimiter=',', comments="#", unpack=True, skiprows=1)
 g_dist, greenlaser_N, greenlaser_err = greenlaser
 
 
@@ -223,7 +223,7 @@ plt.grid(alpha=0.3)
 # -- Activity 2 -- (plastic square index of refraction)
 
 # Importing data
-act2 = np.loadtxt('interferometer/plastic_square_2.csv', delimiter=',', comments="#", unpack=True, skiprows=1)
+act2 = np.loadtxt('interferometer/plasticsquaredata.csv', delimiter=',', comments="#", unpack=True, skiprows=1)
 angle_deg, angle_min, N_dis, N_dis_err = act2
 
 # Cutting out first data point and making the N points cumulative
@@ -483,15 +483,9 @@ m_red_err = np.sqrt(pcov4a[0, 0])
 # Final effective uncertainties
 N_red_eff_err = np.sqrt(N_red_err**2 + (m_red * sigma_dx_red)**2)
 
-
-# Known green laser wavelength (nm)
-Lambda_green_known = 532
-
 # Calculate wavelength. Same relationship as before
 Lambda_red = 2 / m_red                                       # um
 # Calculating a calibrated wavelength by using the 'ideal' wavelength of the green laser
-Lambda_red_calibrated = Lambda_green_known * m_opt / m_red   # nm
-# Note: I am unsure of if this is what they want us to do to 'calibrate' the wavelength. Instructions seem unclear...
 
 # Uncertainty
 Lambda_red_err = 2 * m_red_err / m_red**2                    # um
